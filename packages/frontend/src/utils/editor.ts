@@ -1,36 +1,52 @@
 const STYLE_ID = "screenshot-mode-plusplus-editor-style";
 const HOST_ATTRIBUTE = "data-screenshot-editor";
 
-function createStyle(scope: string): HTMLStyleElement {
-  const style = document.createElement("style");
-  style.id = STYLE_ID;
-  style.textContent = `
-${scope} .c-editor-http-request,
-${scope} .c-editor-http-response {
+function createStyleText(scope: string): string {
+  const prefix = scope === "" ? "" : `${scope} `;
+  const rootSelector =
+    scope === ""
+      ? ".c-editor-http-request,\n.c-editor-http-response"
+      : `${scope}.c-editor-http-request,\n${scope} .c-editor-http-request,\n${scope}.c-editor-http-response,\n${scope} .c-editor-http-response`;
+
+  return `
+${rootSelector} {
   height: 100% !important;
+  border-radius: 0 !important;
 }
-${scope} .c-card {
+${prefix}.c-card {
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
   height: 100% !important;
 }
-${scope} .c-card__header {
+${prefix}.c-card__header,
+${prefix}.c-editor-http-request__header,
+${prefix}.c-editor-http-response__header {
   display: none !important;
 }
-${scope} .c-card__footer {
+${prefix}.c-card__footer,
+${prefix}.c-editor-http-request__footer,
+${prefix}.c-editor-http-response__footer {
   display: none !important;
 }
-${scope} .c-card__body {
+${prefix}.c-card__body {
   display: flex !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
 }
-${scope} .c-editor-http-request__body,
-${scope} .c-editor-http-response__body {
+${prefix}.c-editor-http-request__body,
+${prefix}.c-editor-http-response__body {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
   width: 100% !important;
   height: 100% !important;
 }`;
+}
+
+function createStyle(scope: string): HTMLStyleElement {
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = createStyleText(scope);
   return style;
 }
 
@@ -50,6 +66,6 @@ export function mountEditor(
   }
 
   if (root.getElementById(STYLE_ID) === null) {
-    root.appendChild(createStyle(":host"));
+    root.appendChild(createStyle(""));
   }
 }
